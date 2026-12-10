@@ -62,3 +62,28 @@ npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp mo
 
 - Everyone logs in with their own MMU account.
 - Your token never leaves your machine except to authenticate requests directly to `https://moodle.mmu.ac.uk`.
+
+## Example Prompts
+
+### Organise a module's Moodle files into a clean folder structure
+
+```text
+Use my Moodle MCP to go through my [MODULE NAME] unit and sync all lecture slides, seminar materials, additional reading PDFs, and assignment briefs/guidance into [PATH TO YOUR UNI FOLDER].
+
+Organise everything cleanly into:
+- LECTURES/WEEK 1, WEEK 2, ... (with an Additional Resources subfolder for extra reading PDFs)
+- EXTRA ASSIGNMENT GUIDANCE/ (briefs, case studies, marking rubrics, and example reports)
+
+Check what I already have first so you don't duplicate files or overwrite any of my existing notes or assignment drafts, and give me a summary of what was added.
+```
+
+### Set up a weekly Cursor Automation (Mondays at 9:00 AM)
+
+```text
+Create a Cursor Automation that runs every Monday at 9:00 AM (Europe/London).
+
+Each run should use my Moodle MCP to:
+1. Check all of my in-progress MMU courses for newly uploaded lecture slides, seminar slides, reading PDFs, or assignment resources.
+2. Download any new files that aren't already in [PATH TO YOUR UNI FOLDER] into the matching module's LECTURES/WEEK N folder.
+3. Summarise what was downloaded, any new course announcements from the past week, and my upcoming deadlines for the next 14 days.
+```
