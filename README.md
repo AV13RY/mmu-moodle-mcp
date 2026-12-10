@@ -1,108 +1,64 @@
-# MMU Moodle MCP Server
+# MMU Moodle MCP
 
-A local read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for **Manchester Metropolitan University Moodle** (`https://moodle.mmu.ac.uk/`).
+Connect **Cursor**, **Claude Desktop**, **Claude Code**, or **Codex** to your **Manchester Metropolitan University Moodle** (`moodle.mmu.ac.uk`) so AI can read your courses, assignment deadlines, briefs, announcements, and lecture slides.
 
-It uses a one-time browser login (Microsoft SSO + Outlook Authenticator 2FA) to capture a long-lived Moodle Mobile Web Service token (`wstoken`), then talks directly to Moodle's official REST API so AI assistants like Cursor can inspect your courses, deadlines, assignments, announcements, and lecture files.
+Read-only by design — AI cannot submit or change anything on Moodle.
 
-## Prerequisites
+## Requirements
 
 - **Node.js 20+**
-- **Google Chrome** or **Microsoft Edge** installed (used once during SSO login)
+- **Google Chrome** or **Microsoft Edge** (used once for Microsoft SSO + Outlook 2FA)
 
-## Quick Start (Run Directly from GitHub via `npx`)
+## 1-Command Setup
 
-### 1. One-time MMU login (Outlook 2FA)
-
-Run this once in your terminal:
+Run this in your terminal:
 
 ```bash
-npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp moodle-mcp-login
+npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp moodle-mcp-setup
 ```
 
-A browser window will open to MMU's Microsoft SSO login page. Sign in and approve your Outlook 2FA prompt. Once authenticated, the window closes automatically and saves your token locally:
-- **macOS:** stored in macOS Keychain (`moodle-mcp-mmu`)
-- **Windows / Linux:** stored in `~/.config/moodle-mcp/credentials.json` (`chmod 600`)
+This single command:
+1. Detects whichever of **Cursor**, **Claude Desktop**, **Claude Code**, and **Codex** you have installed and adds the `moodle` MCP server to their config files (preserving your existing MCP servers).
+2. Opens a browser window for you to sign in to MMU Moodle with **Microsoft SSO + Outlook 2FA** once, then saves your personal token locally (macOS Keychain on Mac, or `chmod 600 ~/.config/moodle-mcp/credentials.json` on Windows/Linux).
 
-### 2. Add to Cursor (`~/.cursor/mcp.json`)
+After it finishes:
+1. **Restart** (or reload MCP servers in) Cursor, Claude, or Codex.
+2. Ask something like:
+   - *"What are my upcoming Moodle deadlines?"*
+   - *"List my current MMU courses."*
+   - *"Find and summarise the Assignment 2 brief for ITPM."*
 
-Add the `"moodle"` entry to `~/.cursor/mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "moodle": {
-      "command": "npx",
-      "args": [
-        "--registry=https://registry.npmjs.org/",
-        "-y",
-        "github:AV13RY/mmu-moodle-mcp"
-      ]
-    }
-  }
-}
-```
-
-> **Tip (NVM users on macOS):** If Cursor can't find `npx`, replace `"command": "npx"` with the full path from `which npx` (for example `/Users/<you>/.nvm/versions/node/v20.x.x/bin/npx`).
-
-Restart or reload MCP servers in Cursor (Settings -> MCP).
-
----
-
-## Alternative: Local Clone (Fastest Startup)
+## Useful Commands
 
 ```bash
-git clone https://github.com/AV13RY/mmu-moodle-mcp.git
-cd mmu-moodle-mcp
-npm install
-npm run login
-```
-
-Then point `~/.cursor/mcp.json` at the built server:
-
-```json
-{
-  "mcpServers": {
-    "moodle": {
-      "command": "node",
-      "args": ["/path/to/mmu-moodle-mcp/dist/index.js"]
-    }
-  }
-}
-```
-
----
-
-## Login Helper Commands
-
-```bash
-# Interactive Microsoft SSO + Outlook 2FA login
+# Re-authenticate if your Moodle token ever expires
 npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp moodle-mcp-login
 
-# Check if your saved token is valid
+# Check login status
 npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp moodle-mcp-login --status
 
-# Log out and delete your local token
+# Log out and delete your saved token
 npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp moodle-mcp-login --logout
 
-# Manual token fallback (if you already copied a token from Moodle Preferences -> Security keys)
-npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp moodle-mcp-login --token <wstoken>
+# Re-run client config setup without opening the browser
+npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp moodle-mcp-setup --no-login
 ```
 
----
+## Available Tools
 
-## Available MCP Tools (Read-Only)
+| Tool | What it does |
+| --- | --- |
+| `moodle_whoami` | Check login status and MMU profile |
+| `moodle_list_courses` | List enrolled units |
+| `moodle_get_course_contents` | Browse sections, slides, briefs, and downloadable files |
+| `moodle_get_upcoming_deadlines` | Fetch upcoming coursework deadlines |
+| `moodle_list_assignments` | List assignments, briefs, attachments, and submission status |
+| `moodle_get_grades` | Fetch course grade items and feedback (where enabled) |
+| `moodle_list_forums` / `moodle_get_forum_discussions` | Read course announcements and forum threads |
+| `moodle_get_page_content` | Read Moodle Page resources |
+| `moodle_read_file` | Download, cache, and extract text from PDF, DOCX, PPTX, HTML, and text files |
 
-- `moodle_whoami` — Verify authentication and show your MMU user profile
-- `moodle_list_courses` — List enrolled units (filter by `all`, `inprogress`, `past`, `future`, `favourites`, or keyword)
-- `moodle_get_course_contents` — Browse sections, lecture slides, seminar materials, coursework links, and downloadable files
-- `moodle_get_page_content` — Read Moodle Page resources
-- `moodle_get_upcoming_deadlines` — Fetch upcoming coursework deadlines and calendar events
-- `moodle_list_assignments` — List Moodle assignments, due dates, briefs, attachments, and optional submission status
-- `moodle_get_grades` — Fetch course grade items and tutor feedback (where permitted by Moodle)
-- `moodle_list_forums` & `moodle_get_forum_discussions` — Read course announcements and forum threads
-- `moodle_read_file` — Download, cache (`~/.cache/moodle-mcp/`), and extract text from PDFs, DOCX, PPTX slides + speaker notes, HTML, and text/code files
+## Privacy
 
-## Privacy & Security
-
-- Every student signs in with their own MMU account; tokens are stored locally on your own machine and are never sent anywhere except `https://moodle.mmu.ac.uk`.
-- All MCP tools are strictly read-only — AI cannot submit work or modify anything on Moodle.
+- Everyone logs in with their own MMU account.
+- Your token never leaves your machine except to authenticate requests directly to `https://moodle.mmu.ac.uk`.

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import crypto from "node:crypto";
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import { chromium, type Browser } from "playwright";
 import { getMoodleBaseUrl } from "../config.js";
 import { MoodleClient } from "../moodle/client.js";
@@ -79,7 +81,7 @@ async function launchBrowser(): Promise<Browser> {
   });
 }
 
-async function interactiveBrowserLogin(siteUrl: string): Promise<void> {
+export async function interactiveBrowserLogin(siteUrl: string): Promise<void> {
   const passport = crypto.randomBytes(16).toString("hex");
   const launchUrl = `${siteUrl}/admin/tool/mobile/launch.php?service=moodle_mobile_app&passport=${passport}&urlscheme=moodlemobile`;
 
@@ -273,8 +275,22 @@ async function main(): Promise<void> {
   await interactiveBrowserLogin(siteUrl);
 }
 
-main().catch((err) => {
-  console.error("");
-  console.error(`Login failed: ${err instanceof Error ? err.message : String(err)}`);
-  process.exitCode = 1;
-});
+function isExecutedDirectly(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    return (
+      fs.realpathSync(process.argv[1]) ===
+      fs.realpathSync(fileURLToPath(import.meta.url))
+    );
+  } catch {
+    return false;
+  }
+}
+
+if (isExecutedDirectly()) {
+  main().catch((err) => {
+    console.error("");
+    console.error(`Login failed: ${err instanceof Error ? err.message : String(err)}`);
+    process.exitCode = 1;
+  });
+}

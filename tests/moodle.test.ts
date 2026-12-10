@@ -11,6 +11,7 @@ import {
   htmlToReadableText,
   paginateText,
 } from "../src/moodle/parsers.js";
+import { upsertCodexTomlConfig, upsertJsonMcpConfig } from "../src/setup.js";
 
 describe("parseMobileTokenUrl", () => {
   const siteUrl = "https://moodle.mmu.ac.uk";
@@ -136,5 +137,37 @@ describe("parsers", () => {
     assert.equal(p3.returnedChars, 50);
     assert.equal(p3.hasMore, false);
     assert.equal(p3.nextOffset, null);
+  });
+});
+
+describe("setup config updaters", () => {
+  it("preserves existing MCP servers when upserting JSON config", () => {
+    const existing = JSON.stringify({
+      theme: "dark",
+      mcpServers: {
+        other: { command: "echo", args: ["hi"] },
+      },
+    });
+    const updated = JSON.parse(
+      upsertJsonMcpConfig(existing, "/usr/local/bin/npx", ["-y", "github:AV13RY/mmu-moodle-mcp"])
+    );
+    assert.equal(updated.theme, "dark");
+    assert.deepEqual(updated.mcpServers.other, { command: "echo", args: ["hi"] });
+    assert.deepEqual(updated.mcpServers.moodle, {
+      command: "/usr/local/bin/npx",
+      args: ["-y", "github:AV13RY/mmu-moodle-mcp"],
+    });
+  });
+
+  it("appends and updates [mcp_servers.moodle] in Codex TOML without clobbering other sections", () => {
+    const base = `model = "o3"\n\n[mcp_servers.other]\ncommand = "foo"\nargs = ["bar"]\n`;
+    const added = upsertCodexTomlConfig(base, "/bin/npx", ["-y", "github:AV13RY/mmu-moodle-mcp"]);
+    assert.match(added, /\[mcp_servers\.other\]/);
+    assert.match(added, /\[mcp_servers\.moodle\]\ncommand = "\/bin\/npx"/);
+
+    const replaced = upsertCodexTomlConfig(added, "/opt/npx", ["-y", "github:AV13RY/mmu-moodle-mcp"]);
+    assert.equal((replaced.match(/\[mcp_servers\.moodle\]/g) || []).length, 1);
+    assert.match(replaced, /command = "\/opt\/npx"/);
+    assert.match(replaced, /\[mcp_servers\.other\]/);
   });
 });

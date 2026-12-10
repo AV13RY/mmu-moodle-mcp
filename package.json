@@ -6,6 +6,7 @@
   "main": "dist/index.js",
   "bin": {
     "mmu-moodle-mcp": "dist/index.js",
+    "moodle-mcp-setup": "dist/setup.js",
     "moodle-mcp-login": "dist/auth/login.js"
   },
   "files": [
