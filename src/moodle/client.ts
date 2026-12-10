@@ -99,7 +99,7 @@ export class MoodleClient {
     const creds = getStoredCredentials();
     if (!creds?.token) {
       throw new MoodleApiError(
-        "Not logged in to MMU Moodle. Run `npm run login` inside /Users/jmcgillivray/Documents/moodle-mcp to sign in via Microsoft SSO + Outlook 2FA.",
+        "Not logged in to MMU Moodle. Run `npx -y -p github:AV13RY/mmu-moodle-mcp moodle-mcp-login` (or `npm run login` if cloned locally) in your terminal to sign in via Microsoft SSO + Outlook 2FA.",
         "invalidtoken"
       );
     }
@@ -163,7 +163,7 @@ export class MoodleClient {
       const msg = err.message || `Moodle API error (${code}) on ${wsfunction}`;
       const hint =
         code === "invalidtoken" || /invalid token/i.test(msg)
-          ? " Your Moodle token has expired or is invalid. Run `npm run login` in /Users/jmcgillivray/Documents/moodle-mcp to sign in again."
+          ? " Your Moodle token has expired or is invalid. Re-run `npx -y -p github:AV13RY/mmu-moodle-mcp moodle-mcp-login` (or `npm run login` if cloned locally) to sign in again."
           : "";
       throw new MoodleApiError(`${msg}${hint}`, code);
     }

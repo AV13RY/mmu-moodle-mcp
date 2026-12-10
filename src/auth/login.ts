@@ -63,17 +63,20 @@ async function verifyAndSave(
 }
 
 async function launchBrowser(): Promise<Browser> {
-  // Prefer system Google Chrome so Microsoft Entra SSO behaves cleanly with zero extra download
-  try {
-    return await chromium.launch({
-      headless: false,
-      channel: "chrome",
-    });
-  } catch {
-    return await chromium.launch({
-      headless: false,
-    });
+  // Prefer system Chrome or Edge so Microsoft Entra SSO behaves cleanly without downloading Playwright browsers
+  for (const channel of ["chrome", "msedge"] as const) {
+    try {
+      return await chromium.launch({
+        headless: false,
+        channel,
+      });
+    } catch {
+      // Try next channel
+    }
   }
+  return await chromium.launch({
+    headless: false,
+  });
 }
 
 async function interactiveBrowserLogin(siteUrl: string): Promise<void> {
