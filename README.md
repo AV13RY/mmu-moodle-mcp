@@ -76,6 +76,8 @@ Organise everything cleanly into:
 
 Check what I already have first so you don't duplicate files or overwrite any of my existing notes or assignment drafts, and give me a summary of what was added.
 ```
+<img width="1480" height="608" alt="image" src="https://github.com/user-attachments/assets/33dd12a8-af0e-4872-8eec-5741f318f0a7" />
+
 
 ### Set up a weekly Cursor Automation (Mondays at 9:00 AM)
 
