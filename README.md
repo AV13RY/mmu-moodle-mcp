@@ -20,7 +20,7 @@ npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp mo
 If that doesn't work you can clone this repo, then run it locally:
 
 ```bash
-gcl https://github.com/AV13RY/mmu-moodle-mcp.git
+git clone https://github.com/AV13RY/mmu-moodle-mcp.git
 
 cd mmu-moodle-mcp
 
