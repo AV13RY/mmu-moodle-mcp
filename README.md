@@ -17,6 +17,18 @@ Run this in your terminal:
 npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp moodle-mcp-setup
 ```
 
+If that doesn't work you can clone this repo, then run it locally:
+
+```bash
+gcl https://github.com/AV13RY/mmu-moodle-mcp.git
+
+cd mmu-moodle-mcp
+
+npm install
+
+npm run setup
+```
+
 This single command:
 1. Detects whichever of **Cursor**, **Claude Desktop**, **Claude Code**, and **Codex** you have installed and adds the `moodle` MCP server to their config files (preserving your existing MCP servers).
 2. Opens a browser window for you to sign in to MMU Moodle with **Microsoft SSO + Outlook 2FA** once, then saves your personal token locally (macOS Keychain on Mac, or `chmod 600 ~/.config/moodle-mcp/credentials.json` on Windows/Linux).
@@ -42,6 +54,17 @@ npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp mo
 
 # Re-run client config setup without opening the browser
 npx --registry=https://registry.npmjs.org/ -y -p github:AV13RY/mmu-moodle-mcp moodle-mcp-setup --no-login
+
+# Local, needs to be cloned and node_modules installed
+# does what it says on the tin :)
+
+npm run login 
+
+npm run login-status
+
+npm run logout
+
+
 ```
 
 ## Available Tools
